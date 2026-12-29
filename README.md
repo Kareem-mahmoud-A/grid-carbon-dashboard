@@ -15,18 +15,18 @@ A single-page dashboard of the British grid's half-hourly carbon intensity and g
 All figures recompute from the month range control at the top (`?m0=&m1=`, 0-11).
 
 ## Data
-- `raw/intensity.json` — half-hourly national carbon intensity, 2024 (`carbon-intensity/forecast` + `actual`)
-- `raw/generation.json` — half-hourly generation mix percentages, 2024
+- `raw/intensity.json` (not committed in this repository) — half-hourly national carbon intensity, 2024 (`carbon-intensity/forecast` + `actual`)
+- `raw/generation.json` (not committed in this repository) — half-hourly generation mix percentages, 2024
 
 Source: NESO (National Energy System Operator) Carbon Intensity API. Contains NESO data licensed under the Open Government Licence v3.0.
 
 Notes: intensity figures are the API's `actual` values where present (a small number of half-hours are forecast-only and are skipped). Monthly and hourly figures are simple means of the half-hourly records; generation mix percentages are averaged per fuel and do not sum to exactly 100 after averaging.
 
 ## Build
-    python3 build.py     # writes index.html (self-contained: data, CSS and chart kit inlined)
-    python3 test.py      # headless Chrome: 34 assertions across 3 month ranges + overflow at 2 viewports
+
+`index.html` is the published output: one self-contained page with its data, CSS and chart kit
+inlined. The generator and the verification script that produced it are not in this repository, so
+the page cannot be rebuilt or re-verified from here.
 
 ## Files
-- `build.py` — data prep + page generator
-- `test.py` — verification against the raw payloads
 - `index.html` — the dashboard (open directly, no server needed)
