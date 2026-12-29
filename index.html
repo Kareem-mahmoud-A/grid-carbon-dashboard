@@ -1,589 +1,333 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GB grid carbon dashboard</title><style>
-:root{--page:#F3F5FA;--card:#FFFFFF;--ink:#1B2233;--muted:#8A93A6;--line:#E8ECF4;
---teal:#16BFA0;--teal2:#7FDCC7;--peri:#7B7BE8;--peri2:#C3C3F4;--blue:#4C8DE0;--pale:#EEF1F7;--amber:#F2A93B}
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{background:var(--page);color:var(--ink);font-family:"Carlito","Calibri","Segoe UI",system-ui,sans-serif;font-size:12px}
-.wrap{height:100vh;display:flex;flex-direction:column;padding:12px 16px 8px;gap:10px;overflow:hidden}
-.top{display:flex;align-items:center;gap:12px}
-.logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#7B7BE8,#16BFA0);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px}
-.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}
-.top .sub{font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:1px}
-.range{margin-left:auto;display:flex;align-items:center;gap:10px}
-.rbox{border:1px solid var(--line);background:var(--card);border-radius:5px;padding:5px 9px;font-size:11px;color:#4A5468;min-width:92px;text-align:center}
-.slider{width:230px;height:4px;background:#DDE3EE;border-radius:2px;position:relative}
-.slider i{position:absolute;left:0;top:0;bottom:0;background:var(--peri);border-radius:2px}
-.rgrid{display:grid;grid-template-columns:repeat(4,1fr) 1.3fr;gap:10px}
-.tile{background:var(--card);border-radius:8px;padding:14px 14px 12px;box-shadow:0 1px 3px rgba(24,34,60,.06);display:flex;flex-direction:column;gap:8px}
-.icon{width:34px;height:34px;border-radius:8px;background:var(--pale);display:flex;align-items:center;justify-content:center}
-.tile .l{font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.tile .v{font-size:23px;font-weight:700;letter-spacing:-.01em}
-.tile .v small{font-size:11px;font-weight:400;color:var(--muted);margin-left:2px}
-.card{background:var(--card);border-radius:8px;box-shadow:0 1px 3px rgba(24,34,60,.06);padding:10px 12px 8px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.card h2{font-size:12px;margin:0;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;letter-spacing:.02em}
-.card h2 span{font-size:7.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:400}
-.card p{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:2px 0 4px}
-.chart{flex:1 1 0;min-height:0;position:relative}
-.chart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.lg{display:flex;gap:10px;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:2px 0 2px}
-.lg i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-.mid{display:grid;grid-template-columns:0.86fr 1.34fr 0.95fr;gap:10px;flex:1 1 0;min-height:0}
-.col{display:grid;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
-.donutwrap{flex:1 1 0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
-.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-.center .cl{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-.center .cv{font-size:24px;font-weight:700;margin-top:2px}
-.foot{display:flex;justify-content:space-between;align-items:center;font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:#A6AEC0}
-.foot b{color:var(--peri);letter-spacing:.2em}
-svg text{font-family:"Carlito",sans-serif;font-size:8px;fill:#9AA3B6}
-svg .lab{fill:#5A6478;font-size:8px}
-svg .val{fill:#1B2233;font-size:8.5px;font-weight:700}
-svg .grid line{stroke:#EEF1F7;stroke-width:1}
-svg .ln{fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-svg .dot{stroke:#fff;stroke-width:1}
-svg .zero{stroke:#DDE3EE;stroke-width:1}
-@media (max-width:900px){
- .wrap{height:auto;overflow:visible;padding:10px}
- .top{flex-wrap:wrap;gap:8px}
- .range{margin-left:0;flex:1 1 100%;gap:8px}
- .rbox{min-width:0;flex:0 0 auto;font-size:10px;padding:5px 7px}
- .slider{flex:1 1 auto;min-width:0;width:auto}
- .rgrid{grid-template-columns:1fr 1fr}
- .rgrid>*:last-child{grid-column:1/-1}
- .mid{grid-template-columns:1fr;flex:none}
- .col{grid-template-rows:none}
- .chart{flex:0 0 auto;height:auto;min-height:180px}
- .chart svg{position:static;width:100%;height:auto}
- .donutwrap{height:220px;flex:none}
- body{overflow:auto}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid Carbon — British Electricity Intensity</title>
+<meta name="description" content="Half-hourly carbon intensity of the British grid in 2024: monthly intensity, generation mix by fuel and the daily record.">
+<meta property="og:title" content="Grid Carbon — British Electricity Intensity">
+<meta property="og:description" content="2024 grid carbon intensity, generation mix by fuel and the daily record, from NESO data.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232F7D5C'/%3E%3Cpath d='M17 5L9 18h5l-1 9 8-13h-5z' fill='%23F6F7F4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#1B211F; --muted:#5F6B66; --faint:#8A948F;
+  --bg:#F6F7F4; --card:#FFFFFF; --line:#E0E4DE; --line2:#EDF0EA;
+  --green:#2F7D5C; --green2:#6FB08F; --amber:#D99A2B; --slate:#4A5A66; --red:#B4553A;
+  --side:#1B211F; --side-2:#262E2A; --side-ink:#A8B3AD;
+  --r:10px; --shadow:0 1px 2px rgba(27,33,31,.05), 0 8px 24px -18px rgba(27,33,31,.35);
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
 }
-</style></head>
-<body><div class="wrap">
- <div class="top">
-  <div class="logo">⚡</div>
-  <div><h1>Grid Carbon Dashboard</h1><div class="sub">GB electricity · half-hourly record · 2024</div></div>
-  <div class="range"><div class="rbox" id="r0">JAN 2024</div><div class="slider"><i id="fill" style="width:100%"></i></div><div class="rbox" id="r1">DEC 2024</div></div>
- </div>
- <div class="rgrid">
-  <div class="tile"><div class="icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7B7BE8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div><div class="l">Average intensity</div><div class="v" id="k1">—<small>g/kWh</small></div></div>
-  <div class="tile"><div class="icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16BFA0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C10 4 4 9 4 16c0 2 1 4 1 4s2-8 15-11"/><path d="M4 20c8 0 14-5 16-16"/></svg></div><div class="l">Low-carbon share</div><div class="v" id="k2">—<small>%</small></div></div>
-  <div class="tile"><div class="icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4C8DE0" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="l">Cleanest month</div><div class="v" id="k3">—</div></div>
-  <div class="tile"><div class="icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F2A93B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 3-4 6 7"/></svg></div><div class="l">Peak-hour intensity</div><div class="v" id="k4">—<small>g/kWh</small></div></div>
-  <div class="card"><h2>Top fuels <span>average share</span></h2><div class="chart" id="cTop"></div></div>
- </div>
- <div class="mid">
-  <div class="card"><h2>Generation mix <span>by fuel</span></h2><div class="donutwrap"><div id="cDonut" style="position:absolute;inset:0"></div>
-    <div class="center"><div class="cl">Low-carbon</div><div class="cv" id="donutVal">—</div></div></div>
-    <div class="lg" id="lgDonut"></div></div>
-  <div class="card"><h2>Fuel share over the year <span>% of generation</span></h2><div class="lg" id="lgArea"></div><div class="chart" id="cArea"></div></div>
-  <div class="col">
-   <div class="card"><h2>Winter vs summer <span>fuel share</span></h2><div class="chart" id="cGroup"></div></div>
-   <div class="card"><h2>Intensity by month <span>avg vs peak hour</span></h2><div class="chart" id="cLine"></div></div>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:linear-gradient(90deg,var(--side) 0 236px,var(--bg) 236px 100%);color:var(--ink);
+  font:13px/1.5 var(--sans);display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2{margin:0;font-weight:600;letter-spacing:-.01em}
+button,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+.side{background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:16px 12px 14px;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 0}
+.brand .mk{width:30px;height:30px;border-radius:7px;background:#2F7D5C;display:grid;place-items:center;flex:0 0 auto}
+.brand b{display:block;color:#F2F5F1;font-size:12.5px;font-weight:600;line-height:1.25}
+.brand span{display:block;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#8A948F;margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:7px;font-size:12.5px;color:var(--side-ink);text-decoration:none}
+.nav a svg{flex:0 0 auto;opacity:.8}
+.nav a:hover{background:var(--side-2);color:#F2F5F1}
+.nav a.on{background:var(--side-2);color:#F2F5F1;box-shadow:inset 2px 0 0 var(--green2)}
+.nav a.on svg{opacity:1;color:var(--green2)}
+.side .grow{flex:1 1 auto}
+.side .foot{font-size:10.5px;line-height:1.5;color:#8A948F;padding:12px 6px 0;border-top:1px solid #2E3833}
+.side .foot a{color:#B9C4BE;text-decoration:none;border-bottom:1px solid #3A453F}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:6;background:rgba(246,247,244,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  padding:14px 26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top .ttl{min-width:0;margin-right:auto}
+.top h1{font-size:16.5px}
+.top p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+.sel{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+select{appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235F6B66' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center;
+  border:1px solid var(--line);border-radius:7px;padding:6px 26px 6px 10px;font-size:12px;color:var(--ink);cursor:pointer}
+select:focus-visible,.nav a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.wrap{padding:20px 26px 34px;display:flex;flex-direction:column;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px 13px;box-shadow:var(--shadow)}
+.kpi .hd{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.kpi .hd svg{color:var(--green);flex:0 0 auto}
+.kpi .hd span{font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:600}
+.kpi .v{font-size:26px;font-weight:600;margin-top:9px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi .v small{font-size:12px;font-weight:500;color:var(--muted);margin-left:4px}
+.kpi .ft{margin-top:7px;font-size:11px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:3px;font-weight:600;font-size:11px;padding:1px 5px;border-radius:4px;margin-right:5px}
+.chip.up{color:#2F7D5C;background:#E7F1EB}.chip.dn{color:var(--red);background:#F7E9E3}.chip.flat{color:var(--muted);background:#EDF0EA}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px 13px;display:flex;flex-direction:column;min-width:0;box-shadow:var(--shadow)}
+.card>.hd{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.card>.hd h2{font-size:13.5px}
+.card>.hd .sub{font-size:11px;color:var(--muted);margin-left:auto;text-align:right}
+.chart{flex:1 1 auto;min-height:0}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.h-a{height:250px}.h-b{height:250px}.h-c{height:230px}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.note{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.45}
+svg text{font-family:var(--sans);font-size:10.5px;fill:var(--muted)}
+svg .val{fill:var(--ink);font-weight:600}
+svg .lab{fill:var(--faint);font-size:10px}
+svg .grid line{stroke:var(--line2)}
+svg .axis{stroke:var(--line)}
+.tblwrap{overflow-x:auto;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:right;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0 8px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child{text-align:left}
+td{padding:7px 8px;border-bottom:1px solid var(--line2);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td:first-child{text-align:left}
+.sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.src{font-size:10.5px;color:var(--faint);line-height:1.5;padding:0 2px}
+.src a{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:1180px){
+  body{grid-template-columns:68px minmax(0,1fr);background:linear-gradient(90deg,var(--side) 0 68px,var(--bg) 68px 100%)}
+  .side{padding:14px 8px;align-items:center}
+  .brand .tx,.nav a span,.side .foot{display:none}
+  .nav a{justify-content:center;padding:9px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .s4,.s5,.s7,.s8{grid-column:span 12}
+}
+@media (max-width:820px){
+  body{grid-template-columns:1fr;background:var(--bg)}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;gap:10px;padding:9px 12px;overflow-x:auto}
+  .brand .tx{display:block}.brand span{display:none}
+  .nav{flex-direction:row;gap:2px}.nav a{padding:8px}
+  .side .grow,.side .foot{display:none}
+  .top{padding:12px 16px;gap:10px}
+  .top .ttl{flex:1 1 100%}
+  .sel{flex:1 1 auto;min-width:0}select{flex:1 1 auto;min-width:0;max-width:100%}
+  .wrap{padding:16px}
+  .h-a,.h-b,.h-c{height:220px}
+  .kpi .v{font-size:23px}
+}
+@media (max-width:460px){.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="brand">
+    <div class="mk"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L6 14h5l-1 7 7-11h-5z" fill="#F6F7F4"/></svg></div>
+    <div class="tx"><b>Grid carbon</b><span>British electricity</span></div>
   </div>
- </div>
- <div class="foot"><span>NESO Carbon Intensity API · Open Government Licence v3.0 · retrieved 28 Dec 2026</span><span>Powered by <b>GRID PULSE</b></span></div>
+  <nav class="nav" aria-label="Sections">
+    <a href="#overview" class="on" data-sec="overview"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span></a>
+    <a href="#intensity" data-sec="intensity"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Intensity</span></a>
+    <a href="#mix" data-sec="mix"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg><span>Generation mix</span></a>
+    <a href="#daily" data-sec="daily"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 8-9"/></svg><span>Daily record</span></a>
+    <a href="#fuels" data-sec="fuels"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>Fuels</span></a>
+  </nav>
+  <div class="grow"></div>
+  <div class="foot">NESO Carbon Intensity API.<br>Open Government Licence v3.0.<br><a href="https://carbonintensity.org.uk/">carbonintensity.org.uk</a></div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <div class="ttl"><h1>Grid carbon intensity</h1><p id="ctx">2024, all twelve months</p></div>
+    <div class="sel"><label for="m0">From</label><select id="m0"></select></div>
+    <div class="sel"><label for="m1">To</label><select id="m1"></select></div>
+  </header>
+
+  <main class="wrap">
+    <section id="overview" class="kpis" aria-label="Key figures for the selected months">
+      <div class="kpi"><div class="hd"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg><span>Average intensity</span></div><div class="v" id="kAvg">–</div><div class="ft" id="fAvg"></div></div>
+      <div class="kpi"><div class="hd"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L6 14h5l-1 7 7-11h-5z"/></svg><span>Low-carbon share</span></div><div class="v" id="kLow">–</div><div class="ft" id="fLow"></div></div>
+      <div class="kpi"><div class="hd"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V8M7 13l5-5 5 5"/></svg><span>Cleanest month</span></div><div class="v" id="kClean">–</div><div class="ft" id="fClean"></div></div>
+      <div class="kpi"><div class="hd"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/></svg><span>Dirtiest month</span></div><div class="v" id="kDirty">–</div><div class="ft" id="fDirty"></div></div>
+    </section>
+
+    <div class="grid">
+      <section id="intensity" class="card s7">
+        <div class="hd"><h2>Intensity by month</h2><div class="sub">gCO2 per kWh</div></div>
+        <div class="chart h-a" id="cBars"></div>
+        <div class="note" id="barsNote"></div>
+      </section>
+
+      <section id="mix" class="card s5">
+        <div class="hd"><h2>Generation mix</h2><div class="sub" id="mixSub">share of demand, selected months</div></div>
+        <div class="chart h-a" id="cDonut"></div>
+        <div class="legend" id="donutLegend"></div>
+      </section>
+
+      <section id="daily" class="card s12">
+        <div class="hd"><h2>Every day of 2024</h2><div class="sub" id="dailySub">daily mean intensity</div></div>
+        <div class="chart h-c" id="cDaily"></div>
+        <div class="note" id="dailyNote"></div>
+      </section>
+
+      <section id="fuels" class="card s12">
+        <div class="hd"><h2>Fuels across the selection</h2><div class="sub">share of demand, average and range</div></div>
+        <div class="tblwrap" tabindex="0" role="region" aria-label="Fuel table">
+          <table><caption class="sr">Average share of demand, lowest and highest monthly share, and carbon status for each fuel in the selected months.</caption>
+          <thead><tr><th scope="col">Fuel</th><th scope="col">Average share</th><th scope="col">Lowest month</th><th scope="col">Highest month</th><th scope="col">Class</th></tr></thead>
+          <tbody id="fuelRows"></tbody></table>
+        </div>
+        <div class="note">Shares are percentages of demand as reported by NESO, so they sum to 100 in each month. Imports are counted as a fuel because the API reports them that way.</div>
+      </section>
+    </div>
+    <p class="src">Source: NESO Carbon Intensity API, half-hourly readings for 2024, Open Government Licence v3.0. Monthly intensity is the mean of the half-hourly series; the mix is the mean share of demand in each month.</p>
+  </main>
 </div>
-<script>/* kit.js - dependency-free SVG chart primitives for the dashboard set */
-var K = (function () {
-  function fmt(n, d) {
-    if (n === null || n === undefined || isNaN(n)) return '\u2014';
-    d = d || 0;
-    var neg = n < 0, a = Math.abs(n), s;
-    if (a >= 1e9) s = (a / 1e9).toFixed(a >= 1e10 ? 0 : 1) + 'B';
-    else if (a >= 1e6) s = (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M';
-    else if (a >= 1e4) s = Math.round(a).toLocaleString('en-US');
-    else s = a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
-    return (neg ? '\u2212' : '') + s;
-  }
-  function nice(min, max, count) {
-    count = count || 4;
-    if (min === max) { min -= 1; max += 1; }
-    var span = max - min, step = Math.pow(10, Math.floor(Math.log(span / count) / Math.LN10)), err = span / count / step;
-    if (err >= 7.5) step *= 10; else if (err >= 3.5) step *= 5; else if (err >= 1.5) step *= 2;
-    var lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, ticks = [];
-    for (var v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v * 1e6) / 1e6);
-    return { lo: lo, hi: hi, ticks: ticks };
-  }
-  function mount(el, draw) {
-    if (!el) return;
-    function paint() {
-      var w = el.clientWidth || 400, h = el.clientHeight || 200;
-      el.innerHTML = draw(w, h);
-    }
-    paint();
-    if (!el.__kbound) {
-      el.__kbound = true;
-      var t;
-      window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(paint, 120); });
-      if (window.ResizeObserver) {
-        var lw = el.clientWidth, lh = el.clientHeight;
-        new ResizeObserver(function () {
-          var w = el.clientWidth, h = el.clientHeight;
-          if (Math.abs(w - lw) > 3 || Math.abs(h - lh) > 3) { lw = w; lh = h; clearTimeout(t); t = setTimeout(paint, 60); }
-        }).observe(el);
-      }
-    }
-    el.__kpaint = paint;
-  }
-  function txt(x, y, s, cls, anchor) {
-    return '<text x="' + x + '" y="' + y + '" class="' + (cls || '') + '" text-anchor="' + (anchor || 'start') + '">' + s + '</text>';
-  }
-  function line(el, cfg) {
-    mount(el, function (w, h) {
-      var m = cfg.margin || { l: 46, r: 12, t: 10, b: 24 };
-      var iw = w - m.l - m.r, ih = h - m.t - m.b;
-      var all = [];
-      cfg.series.forEach(function (s) { s.values.forEach(function (v) { if (v !== null && !isNaN(v)) all.push(v); }); });
-      if (!all.length) return '<text x="10" y="20" class="empty">no data</text>';
-      var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all);
-      if (cfg.zero !== false) { mn = Math.min(0, mn); mx = Math.max(0, mx); }
-      var sc = nice(mn, mx, 4), lo = sc.lo, hi = sc.hi;
-      var n = cfg.x.length;
-      var X = function (i) { return m.l + (n === 1 ? iw / 2 : i * iw / (n - 1)); };
-      var Y = function (v) { return m.t + ih - (v - lo) / (hi - lo) * ih; };
-      var out = '<g class="grid">';
-      sc.ticks.forEach(function (t) {
-        out += '<line x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>' +
-          txt(m.l - 7, Y(t) + 3, (cfg.yFmt || fmt)(t), 'ax', 'end');
-      });
-      out += '</g>';
-      var every = cfg.xEvery || Math.max(1, Math.ceil(n / 8));
-      cfg.x.forEach(function (lab, i) {
-        if (i % every === 0 && (n - 1 - i) >= every * 0.6) out += txt(X(i), m.t + ih + 15, lab, 'ax', 'middle');
-      });
-      if (lo < 0 && hi > 0) out += '<line class="zero" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
-      cfg.series.forEach(function (s, si) {
-        var d = '', open = false, pts = [];
-        s.values.forEach(function (v, i) {
-          if (v === null || isNaN(v)) { open = false; return; }
-          d += (open ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1);
-          open = true; pts.push([X(i), Y(v), v, i]);
-        });
-        out += '<path class="ln" d="' + d + '" style="stroke:' + s.color + ';stroke-dasharray:' + (s.dash || 'none') + '"/>';
-        if (cfg.dots !== false) pts.forEach(function (p) {
-          out += '<circle class="dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (cfg.dotR || 2.6) + '" style="fill:' + s.color + '"><title>' + s.name + ' \u00b7 ' + cfg.x[p[3]] + ' \u00b7 ' + (cfg.yFmt || fmt)(p[2]) + '</title></circle>';
-        });
-        if (cfg.endLabel !== false) {
-          var last = null; for (var i = s.values.length - 1; i >= 0; i--) { if (s.values[i] !== null && !isNaN(s.values[i])) { last = i; break; } }
-          if (last !== null) out += txt(Math.min(X(last) + 5, w - m.r + 2), Y(s.values[last]) + 3, s.name, 'endlab', 'start');
-        }
-      });
-      return '<svg viewBox="0 0 ' + w + ' ' + h + '">' + out + '</svg>';
-    });
-  }
-  function bars(el, cfg) {
-    mount(el, function (w, h) {
-      var rows = cfg.rows.slice();
-      var m = cfg.margin || { l: 46, r: 12, t: 8, b: 22 };
-      var horiz = cfg.horizontal !== false;
-      var iw = w - m.l - m.r, ih = h - m.t - m.b;
-      if (!rows.length) return '<text x="10" y="20" class="empty">no rows</text>';
-      var vals = rows.map(function (r) { return r.value; });
-      var mx = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
-      var lo = cfg.zero === false ? mn : Math.min(0, mn);
-      var sc = nice(lo, Math.max(mx, lo + 1e-9), 4);
-      var out = '<g class="grid">';
-      var V = function (v) { return cfg.zero === false ? (v - sc.lo) / (sc.hi - sc.lo) : (v - Math.min(0, sc.lo)) / (Math.max(0, sc.hi) - Math.min(0, sc.lo)); };
-      if (horiz) {
-        var bh = Math.min(cfg.barMax || 26, ih / rows.length * 0.62);
-        rows.forEach(function (r, i) {
-          var y = m.t + i * (ih / rows.length) + (ih / rows.length - bh) / 2;
-          var x0 = m.l, wd = Math.max(1, V(r.value) * iw);
-          out += '<rect class="bar" x="' + x0 + '" y="' + y + '" width="' + wd + '" height="' + bh + '" style="fill:' + (r.color || 'var(--accent)') + '" rx="' + (cfg.rx === undefined ? 1 : cfg.rx) + '"><title>' + r.label + ' \u00b7 ' + (cfg.valueFmt || fmt)(r.value) + '</title></rect>' +
-            txt(m.l - 8, y + bh / 2 + 3.5, r.label.length > (cfg.labelMax || 18) ? r.label.slice(0, (cfg.labelMax || 18) - 1) + '\u2026' : r.label, 'lab', 'end') +
-            (cfg.inside
-               ? (wd > 30 ? txt(x0 + wd - 7, y + bh / 2 + 3.5, (cfg.valueFmt || fmt)(r.value), 'valin', 'end')
-                          : txt(Math.min(x0 + wd + 6, w - 4), y + bh / 2 + 3.5, (cfg.valueFmt || fmt)(r.value), 'valin', 'start'))
-               : txt(Math.min(x0 + wd + 6, w - 4), y + bh / 2 + 3.5, (cfg.valueFmt || fmt)(r.value), 'val', 'start'));
-        });
-      } else {
-        var bw = Math.min(cfg.barMax || 40, iw / rows.length * 0.6);
-        var Y = function (v) { return m.t + ih - V(v) * ih; };
-        sc.ticks.forEach(function (t) {
-          out += '<line x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>' + txt(m.l - 7, Y(t) + 3, (cfg.valueFmt || fmt)(t), 'ax', 'end');
-        });
-        rows.forEach(function (r, i) {
-          var x = m.l + i * (iw / rows.length) + (iw / rows.length - bw) / 2;
-          var y = Y(Math.max(r.value, 0)), hh = Math.abs(Y(r.value) - Y(0));
-          out += '<rect class="bar" x="' + x + '" y="' + y + '" width="' + bw + '" height="' + Math.max(1, hh) + '" style="fill:' + (r.color || 'var(--accent)') + '" rx="' + (cfg.rx === undefined ? 1 : cfg.rx) + '"><title>' + r.label + ' \u00b7 ' + (cfg.valueFmt || fmt)(r.value) + '</title></rect>' +
-            txt(x + bw / 2, m.t + ih + 15, r.label, 'lab', 'middle');
-        });
-      }
-      out += '</g>';
-      return '<svg viewBox="0 0 ' + w + ' ' + h + '">' + out + '</svg>';
-    });
-  }
-  function scatter(el, cfg) {
-    mount(el, function (w, h) {
-      var m = cfg.margin || { l: 48, r: 14, t: 18, b: 30 };
-      var iw = w - m.l - m.r, ih = h - m.t - m.b;
-      var pts = cfg.points.filter(function (p) { return p.x !== null && p.y !== null && !isNaN(p.x) && !isNaN(p.y); });
-      if (!pts.length) return '<text x="10" y="20" class="empty">no data</text>';
-      var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
-      var sx = nice(Math.min.apply(null, xs), Math.max.apply(null, xs), 4);
-      var sy = nice(Math.min.apply(null, ys), Math.max.apply(null, ys), 4);
-      var X = function (v) { return m.l + (v - sx.lo) / (sx.hi - sx.lo) * iw; };
-      var Y = function (v) { return m.t + ih - (v - sy.lo) / (sy.hi - sy.lo) * ih; };
-      var out = '<g class="grid">';
-      sx.ticks.forEach(function (t) { out += '<line x1="' + X(t) + '" x2="' + X(t) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>' + txt(X(t), m.t + ih + 15, (cfg.xFmt || fmt)(t), 'ax', 'middle'); });
-      sy.ticks.forEach(function (t) { out += '<line x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>' + txt(m.l - 7, Y(t) + 3, (cfg.yFmt || fmt)(t), 'ax', 'end'); });
-      out += '</g>';
-      if (sx.lo < 0 && sx.hi > 0) out += '<line class="zero" x1="' + X(0) + '" x2="' + X(0) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '"/>';
-      if (sy.lo < 0 && sy.hi > 0) out += '<line class="zero" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
-      pts.forEach(function (p, pi) {
-        out += '<circle class="pt" cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="' + (p.r || 4.5) + '" style="fill:' + (p.color || 'var(--accent)') + '"><title>' + p.label + ' \u00b7 ' + (cfg.xFmt || fmt)(p.x) + ' / ' + (cfg.yFmt || fmt)(p.y) + '</title></circle>';
-        if (cfg.label !== false) out += txt(X(p.x) + 7, Y(p.y) + (pi % 2 ? 9 : -3), p.label, 'ptlab', 'start');
-      });
-      if (cfg.xLabel) out += txt(m.l + iw, h - 2, cfg.xLabel, 'axlab', 'end');
-      if (cfg.yLabel) out += txt(m.l, m.t - 6, cfg.yLabel, 'axlab', 'start');
-      return '<svg viewBox="0 0 ' + w + ' ' + h + '">' + out + '</svg>';
-    });
-  }
 
-  /* ---------- colour helpers ---------- */
-  function hex2rgb(h){ h=h.replace('#',''); if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
-    return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; }
-  function mix(a,b,t){ var A=hex2rgb(a),B=hex2rgb(b);
-    return 'rgb('+Math.round(A[0]+(B[0]-A[0])*t)+','+Math.round(A[1]+(B[1]-A[1])*t)+','+Math.round(A[2]+(B[2]-A[2])*t)+')'; }
-  function ramp(cols,t){ // cols = [c0,c1,c2] stops
-    if(t<=0) return cols[0]; if(t>=1) return cols[cols.length-1];
-    var seg=(cols.length-1), i=Math.min(seg-1,Math.floor(t*seg)), f=t*seg-i;
-    return mix(cols[i],cols[i+1],f);
-  }
-  function scaleFn(cfg,lo,hi){
-    var cols=cfg.colors||['#F2EAE2','#7E1F2D'];
-    if(cfg.scale==='div'){
-      var mid=cfg.mid||0, m=Math.max(Math.abs(lo-mid),Math.abs(hi-mid))||1;
-      return function(v){ var t=(v-mid)/m; return ramp(['#B9485A','#F5EFE9','#2F6F5E'],(t+1)/2); };
-    }
-    return function(v){ return ramp(cols,(v-lo)/((hi-lo)||1)); };
-  }
-
-  /* ---------- heatmap ---------- */
-  function heatmap(el,cfg){
-    mount(el,function(w,h){
-      var rows=cfg.rows, cols=cfg.cols, vals=cfg.values;
-      var m={l:cfg.labelW||76,r:8,t:6,b:cfg.legend===false?20:44};
-      var iw=w-m.l-m.r, ih=h-m.t-m.b;
-      var cw=iw/cols.length, ch=ih/rows.length;
-      var flat=[]; vals.forEach(function(r){ r.forEach(function(v){ if(v!==null&&v!==undefined&&!isNaN(v)) flat.push(v); }); });
-      if(!flat.length) return '<text x="10" y="20">no data</text>';
-      var lo=Math.min.apply(null,flat), hi=Math.max.apply(null,flat);
-      if(cfg.lo!==undefined) lo=cfg.lo; if(cfg.hi!==undefined) hi=cfg.hi;
-      var col=scaleFn(cfg,lo,hi), out='';
-      var every=Math.max(1,Math.ceil(cols.length/9));
-      cols.forEach(function(c,i){ if(i%every===0&&(cols.length-1-i)>=every*0.6) out+=txt(m.l+i*cw+cw/2,m.t+ih+13,c,'ax','middle'); });
-      rows.forEach(function(r,ri){
-        out+=txt(m.l-6,m.t+ri*ch+ch/2+3.2,r,'lab','end');
-        cols.forEach(function(c,ci){
-          var v=vals[ri][ci];
-          var x=m.l+ci*cw, y=m.t+ri*ch;
-          if(v===null||v===undefined||isNaN(v)){ out+='<rect x="'+(x+0.6)+'" y="'+(y+0.6)+'" width="'+(cw-1.2)+'" height="'+(ch-1.2)+'" fill="'+(cfg.noData||'#EFE9E2')+'" rx="1"/>'; return; }
-          out+='<rect x="'+(x+0.6)+'" y="'+(y+0.6)+'" width="'+(cw-1.2)+'" height="'+(ch-1.2)+'" fill="'+col(v)+'" rx="1"><title>'+r+' \u00b7 '+c+' \u00b7 '+(cfg.fmt||fmt)(v)+'</title></rect>';
-        });
-      });
-      if(cfg.legend!==false){
-        var lw=110, lx=w-m.r-lw-46, ly=h-16, steps=24, gg='';
-        for(var i=0;i<steps;i++){ gg+='<rect x="'+(lx+i*lw/steps)+'" y="'+ly+'" width="'+(lw/steps+0.5)+'" height="6" fill="'+col(lo+(hi-lo)*i/(steps-1))+'"/>'; }
-        out+=gg+txt(lx-6,ly+6,(cfg.fmt||fmt)(lo),'ax','end')+txt(lx+lw+6,ly+6,(cfg.fmt||fmt)(hi),'ax','start');
-      }
-      return '<svg viewBox="0 0 '+w+' '+h+'">'+out+'</svg>';
-    });
-  }
-
-  /* ---------- stacked area ---------- */
-  function stackedArea(el,cfg){
-    mount(el,function(w,h){
-      var m=cfg.margin||{l:46,r:10,t:10,b:24};
-      var iw=w-m.l-m.r, ih=h-m.t-m.b, n=cfg.x.length;
-      var totals=[]; for(var i=0;i<n;i++){ var t=0; cfg.series.forEach(function(s){ t+=(s.values[i]||0); }); totals.push(t); }
-      var mx=Math.max.apply(null,totals)||1, sc=nice(0,mx,4);
-      var X=function(i){ return m.l+(n===1?iw/2:i*iw/(n-1)); };
-      var Y=function(v){ return m.t+ih-v/sc.hi*ih; };
-      var out='<g class="grid">';
-      sc.ticks.forEach(function(t){ out+='<line x1="'+m.l+'" x2="'+(m.l+iw)+'" y1="'+Y(t)+'" y2="'+Y(t)+'"/>'+txt(m.l-7,Y(t)+3,(cfg.yFmt||fmt)(t),'ax','end'); });
-      out+='</g>';
-      var every=cfg.xEvery||Math.max(1,Math.ceil(n/8));
-      cfg.x.forEach(function(lab,i){ if(i%every===0&&(n-1-i)>=every*0.6) out+=txt(X(i),m.t+ih+15,lab,'ax','middle'); });
-      var base=new Array(n).fill(0);
-      cfg.series.forEach(function(s){
-        var top=base.map(function(b,i){ return b+(s.values[i]||0); });
-        var d='';
-        for(var i=0;i<n;i++) d+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(top[i]).toFixed(1);
-        for(var i=n-1;i>=0;i--) d+='L'+X(i).toFixed(1)+' '+Y(base[i]).toFixed(1);
-        d+='Z';
-        out+='<path d="'+d+'" fill="'+s.color+'" opacity="'+(cfg.opacity||0.92)+'" stroke="none"><title>'+s.name+'</title></path>';
-        base=top;
-      });
-      return '<svg viewBox="0 0 '+w+' '+h+'">'+out+'</svg>';
-    });
-  }
-
-  /* ---------- donut ---------- */
-  function donut(el,cfg){
-    mount(el,function(w,h){
-      var rows=cfg.rows.slice(0,cfg.max||8), total=rows.reduce(function(a,r){return a+r.value;},0)||1;
-      var cx=w/2, cy=h/2, R=Math.min(w,h)/2-6, r0=R*(cfg.inner||0.58);
-      var a0=-Math.PI/2, out='';
-      rows.forEach(function(r){
-        var a1=a0+r.value/total*Math.PI*2, big=(a1-a0)>Math.PI?1:0;
-        var p0=[cx+R*Math.cos(a0),cy+R*Math.sin(a0)], p1=[cx+R*Math.cos(a1),cy+R*Math.sin(a1)];
-        var q1=[cx+r0*Math.cos(a1),cy+r0*Math.sin(a1)], q0=[cx+r0*Math.cos(a0),cy+r0*Math.sin(a0)];
-        out+='<path d="M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+'A'+R+' '+R+' 0 '+big+' 1 '+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+'L'+q1[0].toFixed(1)+' '+q1[1].toFixed(1)+'A'+r0+' '+r0+' 0 '+big+' 0 '+q0[0].toFixed(1)+' '+q0[1].toFixed(1)+'Z" fill="'+r.color+'" stroke="#fff" stroke-width="1"><title>'+r.label+' \u00b7 '+(cfg.fmt||fmt)(r.value)+'</title></path>';
-        a0=a1;
-      });
-      if(cfg.center) out+='<text x="'+cx+'" y="'+(cy+2)+'" text-anchor="middle" class="dnum">'+cfg.center.big+'</text>'+
-        (cfg.center.small?'<text x="'+cx+'" y="'+(cy+18)+'" text-anchor="middle" class="dlab">'+cfg.center.small+'</text>':'');
-      return '<svg viewBox="0 0 '+w+' '+h+'">'+out+'</svg>';
-    });
-  }
-
-  /* ---------- treemap (squarified) ---------- */
-  function treemap(el,cfg){
-    mount(el,function(w,h){
-      var rows=cfg.rows.slice().sort(function(a,b){return b.value-a.value;}).slice(0,cfg.max||14);
-      var total=rows.reduce(function(a,r){return a+r.value;},0)||1;
-      var nodes=rows.map(function(r){ return {label:r.label,value:r.value,color:r.color}; });
-      var out='', x=0,y=0,ww=w,hh=h;
-      function worst(row,len){ var s=0,mx=0,mn=Infinity; row.forEach(function(n){ s+=n.value; mx=Math.max(mx,n.value); mn=Math.min(mn,n.value); });
-        var s2=s*s, l2=len*len; return Math.max(l2*mx/s2, s2/(l2*mn)); }
-      while(nodes.length){
-        var len=Math.min(ww,hh), row=[nodes[0]], i=1;
-        while(i<nodes.length){ var cur=row.slice(); cur.push(nodes[i]);
-          if(worst(cur,len)<=worst(row,len)) { row=cur; i++; } else break; }
-        var area=row.reduce(function(a,n){return a+n.value;},0)/total*(ww*hh);
-        var horiz=ww>=hh;
-        if(horiz){ var cw=area/hh, yy=y;
-          row.forEach(function(n){ var chh=hh*n.value/(area||1);
-            out+=cell(x,yy,cw,chh,n); yy+=chh; });
-          x+=cw; ww-=cw;
-        } else { var chh2=area/ww, xx=x;
-          row.forEach(function(n){ var cw2=ww*n.value/(area||1);
-            out+=cell(xx,y,cw2,chh2,n); xx+=cw2; });
-          y+=chh2; hh-=chh2; }
-        nodes=nodes.slice(row.length);
-        total=total-row.reduce(function(a,n){return a+n.value;},0);
-      }
-      function cell(cx,cy,cw,ch,n){
-        var show=cw>44&&ch>22;
-        return '<rect x="'+(cx+1)+'" y="'+(cy+1)+'" width="'+Math.max(0,cw-2)+'" height="'+Math.max(0,ch-2)+'" fill="'+n.color+'" rx="1"><title>'+n.label+' \u00b7 '+(cfg.fmt||fmt)(n.value)+'</title></rect>'+
-          (show?'<text x="'+(cx+5)+'" y="'+(cy+14)+'" class="tmlab">'+n.label+'</text>':'')+
-          (show&&ch>38?'<text x="'+(cx+5)+'" y="'+(cy+27)+'" class="tmval">'+(cfg.fmt||fmt)(n.value)+'</text>':'');
-      }
-      return '<svg viewBox="0 0 '+w+' '+h+'">'+out+'</svg>';
-    });
-  }
-
-  /* ---------- map (pre-projected paths) ---------- */
-  function map(el,cfg){
-    mount(el,function(w,h){
-      var vb=cfg.viewBox||[0,0,1000,500];
-      var col=scaleFn(cfg,cfg.min,cfg.max), out='', hit=0;
-      Object.keys(cfg.paths).forEach(function(k){
-        var v=cfg.values[k];
-        var fill=(v===undefined||v===null)?(cfg.noData||'#E8E2DA'):col(v);
-        out+='<path d="'+cfg.paths[k]+'" fill="'+fill+'" stroke="#fff" stroke-width="0.5"><title>'+(cfg.names[k]||k)+(v===undefined||v===null?' \u00b7 no data':' \u00b7 '+(cfg.fmt||fmt)(v))+'</title></path>';
-      });
-      if(cfg.legend!==false){
-        var lw=130, lx=vb[0]+vb[2]-lw-10, ly=vb[1]+vb[3]-12, steps=24, gg='';
-        for(var i=0;i<steps;i++){ gg+='<rect x="'+(lx+i*lw/steps)+'" y="'+ly+'" width="'+(lw/steps+0.5)+'" height="6" fill="'+col(cfg.min+(cfg.max-cfg.min)*i/(steps-1))+'"/>'; }
-        out+=gg+txt(lx-6,ly+6,(cfg.fmt||fmt)(cfg.min),'ax','end')+txt(lx+lw+6,ly+6,(cfg.fmt||fmt)(cfg.max),'ax','start');
-      }
-      return '<svg viewBox="'+vb.join(' ')+'" preserveAspectRatio="xMidYMid meet">'+out+'</svg>';
-    });
-  }
-
-  /* ---------- bullet / gauge ---------- */
-  function bullet(el,cfg){
-    mount(el,function(w,h){
-      var rows=cfg.rows, out='';
-      var bh=Math.min(16,(h-4)/rows.length*0.55);
-      rows.forEach(function(r,i){
-        var y=(i+0.5)*(h/rows.length)-bh/2, bw=w-70;
-        var p=Math.max(0,Math.min(1,r.value/r.max));
-        var tp=r.target?Math.max(0,Math.min(1,r.target/r.max)):null;
-        out+='<rect x="0" y="'+y+'" width="'+bw+'" height="'+bh+'" fill="'+(r.track||'#EFE7E0')+'" rx="1"/>';
-        out+='<rect x="0" y="'+y+'" width="'+(bw*p).toFixed(1)+'" height="'+bh+'" fill="'+(r.color||'var(--accent)')+'" rx="1"><title>'+r.label+' \u00b7 '+(cfg.fmt||fmt)(r.value)+'</title></rect>';
-        if(tp!==null) out+='<rect x="'+(bw*tp-1).toFixed(1)+'" y="'+(y-3)+'" width="2" height="'+(bh+6)+'" fill="#221A1B"/>';
-        out+=txt(w-4,y+bh/2+3.5,(cfg.fmt||fmt)(r.value),'val','end');
-      });
-      return '<svg viewBox="0 0 '+w+' '+h+'">'+out+'</svg>';
-    });
-  }
-
-  /* ---------- power-bi style: gauge, ring, sparkline ---------- */
-  function polar(cx,cy,r,a){ return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; }
-  function arc(cx,cy,r,a0,a1){
-    var p0=polar(cx,cy,r,a0), p1=polar(cx,cy,r,a1), big=(a1-a0)>Math.PI?1:0;
-    return 'M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+'A'+r+' '+r+' 0 '+big+' 1 '+p1[0].toFixed(1)+' '+p1[1].toFixed(1);
-  }
-  function gauge(el,cfg){
-    mount(el,function(w,h){
-      var cx=w/2, cy=h*0.58, R=Math.min(w/2-24, h*0.56), th=cfg.thickness||Math.max(10,R*0.17);
-      var A0=Math.PI*0.75, A1=Math.PI*2.25;
-      var t=Math.max(0,Math.min(1,(cfg.value-cfg.min)/((cfg.max-cfg.min)||1)));
-      var av=A0+(A1-A0)*t, out='';
-      out+='<path d="'+arc(cx,cy,R,A0,A1)+'" fill="none" stroke="'+(cfg.track||'#E7DCCB')+'" stroke-width="'+th+'" stroke-linecap="butt"/>';
-      out+='<path d="'+arc(cx,cy,R,A0,av)+'" fill="none" stroke="'+(cfg.color||'#B4552D')+'" stroke-width="'+th+'" stroke-linecap="butt"/>';
-      (cfg.ticks||[]).forEach(function(tv){
-        var tt=(tv-cfg.min)/((cfg.max-cfg.min)||1), a=A0+(A1-A0)*tt;
-        var p1=polar(cx,cy,R-th/2-3,a), p2=polar(cx,cy,R+th/2+3,a);
-        out+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'" stroke="#B7A992" stroke-width="1"/>';
-        var pl=polar(cx,cy,R+th/2+16,a);
-        out+=txt(pl[0],pl[1]+3,(cfg.fmt||fmt)(tv),'ax','middle');
-      });
-      if(cfg.target!==undefined&&cfg.target!==null){
-        var tg=(cfg.target-cfg.min)/((cfg.max-cfg.min)||1), at=A0+(A1-A0)*tg;
-        var q1=polar(cx,cy,R-th/2-4,at), q2=polar(cx,cy,R+th/2+4,at);
-        out+='<line x1="'+q1[0].toFixed(1)+'" y1="'+q1[1].toFixed(1)+'" x2="'+q2[0].toFixed(1)+'" y2="'+q2[1].toFixed(1)+'" stroke="#241E1A" stroke-width="2"/>';
-      }
-      out+='<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" class="gnum">'+cfg.text+'</text>';
-      if(cfg.sub) out+='<text x="'+cx+'" y="'+(cy+20)+'" text-anchor="middle" class="glab">'+cfg.sub+'</text>';
-      return '<svg viewBox="0 0 '+w+' '+h+'">'+out+'</svg>';
-    });
-  }
-  function ring(el,cfg){
-    mount(el,function(w,h){
-      var cx=w/2, cy=h/2, R=Math.min(w,h)/2-6, th=cfg.thickness||Math.max(7,R*0.18);
-      var t=Math.max(0,Math.min(1,(cfg.value-(cfg.min||0))/(((cfg.max||100)-(cfg.min||0))||1)));
-      var A0=-Math.PI/2, A1=A0+Math.PI*2*t;
-      var out='';
-      out+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="'+(cfg.track||'#E3D6C0')+'" stroke-width="'+th+'"/>';
-      if(t>0) out+='<path d="'+arc(cx,cy,R,A0,A1)+'" fill="none" stroke="'+(cfg.color||'#B4552D')+'" stroke-width="'+th+'" stroke-linecap="butt"/>';
-      out+='<text x="'+cx+'" y="'+(cy+(cfg.bigSize?cfg.bigSize*0.34:6))+'" text-anchor="middle" class="rnum" style="font-size:'+(cfg.bigSize||16)+'px">'+cfg.text+'</text>';
-      if(cfg.sub) out+='<text x="'+cx+'" y="'+(cy+16)+'" text-anchor="middle" class="rlab">'+cfg.sub+'</text>';
-      return '<svg viewBox="0 0 '+w+' '+h+'">'+out+'</svg>';
-    });
-  }
-  function spark(el,cfg){
-    mount(el,function(w,h){
-      var vals=cfg.values.filter(function(v){ return v!==null&&v!==undefined&&!isNaN(v); });
-      if(vals.length<2) return '<svg viewBox="0 0 '+w+' '+h+'"></svg>';
-      var mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), n=cfg.values.length;
-      if(mn===mx){ mn-=1; mx+=1; }
-      var pad=3, X=function(i){ return pad+i*(w-2*pad)/(n-1); }, Y=function(v){ return h-pad-(v-mn)/(mx-mn)*(h-2*pad); };
-      var d='', open=false, last=null;
-      cfg.values.forEach(function(v,i){ if(v===null||v===undefined||isNaN(v)){ open=false; return; }
-        d+=(open?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1); open=true; last=[X(i),Y(v),v]; });
-      var out='<path d="'+d+'" fill="none" stroke="'+(cfg.color||'#B4552D')+'" stroke-width="'+(cfg.width||1.8)+'" stroke-linejoin="round"/>';
-      if(cfg.area!==false){ out+='<path d="'+d+'L'+X(n-1).toFixed(1)+' '+h+'L'+X(0).toFixed(1)+' '+h+'Z" fill="'+(cfg.color||'#B4552D')+'" opacity="0.10"/>'; }
-      if(last) out+='<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="'+(cfg.dot||2.4)+'" fill="'+(cfg.color||'#B4552D')+'"/>';
-      return '<svg viewBox="0 0 '+w+' '+h+'">'+out+'</svg>';
-    });
-  }
-
-  /* ---------- waterfall ---------- */
-  function waterfall(el,cfg){
-    mount(el,function(w,h){
-      var m=cfg.margin||{l:44,r:10,t:26,b:22};
-      var iw=w-m.l-m.r, ih=h-m.t-m.b, st=cfg.steps, run=0, bars=[];
-      st.forEach(function(s){
-        if(s.kind==='total'){ bars.push({label:s.label, a:0, b:s.value, kind:'total', v:s.value}); run=s.value; }
-        else { var a=run, b=run+s.value; bars.push({label:s.label, a:a, b:b, kind:'delta', v:s.value}); run=b; }
-      });
-      var all=[]; bars.forEach(function(x){ all.push(x.a); all.push(x.b); });
-      var rawMin=Math.min.apply(null,all), mx=Math.max.apply(null,all);
-      var sc=nice(Math.min(0,rawMin), mx, 4);
-      var Y=function(v){ return m.t+ih-(v-sc.lo)/(sc.hi-sc.lo)*ih; };
-      var bw=Math.min(cfg.barMax||54, iw/bars.length*0.58);
-      var out='<g class="grid">';
-      sc.ticks.forEach(function(t){ out+='<line x1="'+m.l+'" x2="'+(m.l+iw)+'" y1="'+Y(t)+'" y2="'+Y(t)+'"/>'+txt(m.l-7,Y(t)+3,(cfg.fmt||fmt)(t),'ax','end'); });
-      out+='</g>';
-      bars.forEach(function(x,i){
-        var cx=m.l+i*(iw/bars.length)+(iw/bars.length)/2, x0=cx-bw/2;
-        var y0=Y(Math.max(x.a,x.b)), y1=Y(Math.min(x.a,x.b));
-        var col = x.kind==='total' ? (cfg.totalColor||'#2E4A5E') : (x.v>=0 ? (cfg.up||'#3F6B3A') : (cfg.down||'#B4552D'));
-        out+='<rect x="'+x0.toFixed(1)+'" y="'+y0.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,y1-y0).toFixed(1)+'" fill="'+col+'"><title>'+x.label+' \u00b7 '+(cfg.fmt||fmt)(x.v)+'</title></rect>';
-        var lab = (x.kind==='delta' ? (x.v>0?'+':'') : '') + (cfg.fmt||fmt)(x.v);
-        out+=txt(cx, y0-5, lab, 'wlab', 'middle');
-        out+=txt(cx, m.t+ih+14, x.label, 'ax', 'middle');
-        if(i<bars.length-1){ var nx=m.l+(i+1)*(iw/bars.length)+(iw/bars.length)/2-bw/2;
-          out+='<line x1="'+(x0+bw).toFixed(1)+'" x2="'+nx.toFixed(1)+'" y1="'+Y(x.b).toFixed(1)+'" y2="'+Y(x.b).toFixed(1)+'" stroke="#B9AE99" stroke-width="1" stroke-dasharray="2 3"/>'; }
-      });
-      return '<svg viewBox="0 0 '+w+' '+h+'">'+out+'</svg>';
-    });
-  }
-  return { fmt: fmt, nice: nice, line: line, bars: bars, scatter: scatter, mount: mount, gauge: gauge, ring: ring, spark: spark, waterfall: waterfall,
-           heatmap: heatmap, stackedArea: stackedArea, donut: donut, treemap: treemap, map: map, bullet: bullet,
-           ramp: ramp, scaleFn: scaleFn };
-})();
-</script>
-<script>window.__DATA__={"months":["2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12"],"monthly":[166.4,133.3,127.7,92.7,124.3,99.4,115.0,83.8,121.8,138.2,171.4,127.0],"mix":{"wind":[35.44,36.47,34.2,36.94,20.33,26.45,22.59,33.47,27.55,32.42,27.36,41.0],"solar":[1.3,1.9,3.8,5.76,7.75,9.41,8.17,7.47,4.93,3.23,1.32,0.82],"hydro":[2.38,2.9,2.26,1.97,1.26,1.27,1.33,1.65,1.85,1.44,1.26,1.25],"nuclear":[9.73,11.94,12.52,17.33,18.93,18.35,17.92,19.71,17.56,13.91,13.01,12.68],"biomass":[6.37,6.87,5.7,7.31,7.72,6.91,8.05,7.72,8.83,8.27,7.65,5.95],"gas":[35.07,26.97,25.06,17.62,27.06,20.59,25.45,17.47,26.17,29.24,37.98,29.01],"coal":[1.63,0.95,1.12,0.89,0.46,0.01,0.1,0.2,0.21,0.0,0.0,0.0],"imports":[8.08,11.99,15.33,12.19,16.49,17.01,16.39,12.31,12.91,11.49,11.43,9.3],"other":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"heat":[[140.0,110.5,113.7,85.1,117.6,92.9,97.6,80.9,96.3,102.0,139.8,102.9],[136.9,107.7,110.5,83.6,115.4,90.8,96.8,78.7,95.0,100.2,134.9,100.9],[137.0,107.4,108.8,82.6,116.6,91.3,97.9,79.5,94.9,100.0,131.6,100.3],[137.3,106.7,108.8,84.8,118.9,93.7,99.5,80.3,99.5,102.3,129.9,100.4],[142.7,110.5,113.4,94.8,127.5,100.9,110.9,85.0,116.9,118.2,135.1,104.5],[156.2,125.4,128.5,105.5,137.5,107.7,124.1,90.9,134.0,141.9,153.9,118.0],[176.7,147.7,140.6,103.1,137.5,106.6,123.7,88.3,139.8,155.0,176.4,134.7],[184.0,153.5,138.0,95.9,131.5,99.5,116.2,82.0,135.0,157.2,182.9,140.1],[183.9,149.2,132.2,89.1,122.5,91.8,108.4,73.9,127.2,150.7,185.3,141.1],[179.7,142.7,126.1,83.5,113.2,84.8,102.2,66.3,119.6,141.1,183.8,139.9],[174.5,135.4,120.4,79.5,106.3,80.1,96.7,60.4,114.7,133.5,181.8,137.3],[171.2,129.6,115.9,76.0,101.3,75.3,91.7,57.4,111.0,131.8,180.7,135.4],[170.7,129.2,115.6,74.8,98.4,71.2,90.0,56.4,109.4,133.4,181.8,135.3],[172.8,131.4,116.2,76.5,99.6,72.2,90.5,58.0,111.2,140.7,185.9,137.4],[178.0,137.4,122.4,83.7,106.6,80.4,99.7,62.8,121.7,155.6,192.8,142.0],[184.0,146.9,135.1,96.4,121.8,95.2,118.1,79.2,138.9,171.6,198.7,147.1],[188.9,156.1,148.2,106.7,136.0,110.1,134.5,98.3,151.4,181.6,201.6,150.0],[188.4,160.2,159.0,115.3,146.0,121.1,144.7,111.5,159.1,182.9,201.0,147.7],[188.3,159.0,160.8,119.7,152.7,130.0,153.4,119.5,157.8,175.4,198.3,143.0],[184.5,154.6,155.4,115.9,155.9,134.4,159.2,121.7,148.7,161.6,193.4,136.3],[173.7,143.9,143.5,107.0,150.9,134.6,158.5,115.3,132.6,142.5,185.2,127.5],[160.5,128.4,128.1,93.4,133.1,120.1,134.8,99.2,111.8,124.3,169.4,118.3],[146.3,115.4,114.6,86.1,118.8,100.6,108.7,85.1,99.5,109.4,150.6,106.5],[138.4,110.5,108.9,85.1,116.3,95.3,101.3,80.5,97.2,104.4,138.9,101.0]],"peak":[188.9,160.2,160.8,119.7,155.9,134.6,159.2,121.7,159.1,182.9,201.6,150.0],"days":["2023-12-31","2024-01-01","2024-01-02","2024-01-03","2024-01-04","2024-01-05","2024-01-06","2024-01-07","2024-01-08","2024-01-09","2024-01-10","2024-01-11","2024-01-12","2024-01-13","2024-01-14","2024-01-15","2024-01-16","2024-01-17","2024-01-18","2024-01-19","2024-01-20","2024-01-21","2024-01-22","2024-01-23","2024-01-24","2024-01-25","2024-01-26","2024-01-27","2024-01-28","2024-01-29","2024-01-30","2024-01-31","2024-02-01","2024-02-02","2024-02-03","2024-02-04","2024-02-05","2024-02-06","2024-02-07","2024-02-08","2024-02-09","2024-02-10","2024-02-11","2024-02-12","2024-02-13","2024-02-14","2024-02-15","2024-02-16","2024-02-17","2024-02-18","2024-02-19","2024-02-20","2024-02-21","2024-02-22","2024-02-23","2024-02-24","2024-02-25","2024-02-26","2024-02-27","2024-02-28","2024-02-29","2024-03-01","2024-03-02","2024-03-03","2024-03-04","2024-03-05","2024-03-06","2024-03-07","2024-03-08","2024-03-09","2024-03-10","2024-03-11","2024-03-12","2024-03-13","2024-03-14","2024-03-15","2024-03-16","2024-03-17","2024-03-18","2024-03-19","2024-03-20","2024-03-21","2024-03-22","2024-03-23","2024-03-24","2024-03-25","2024-03-26","2024-03-27","2024-03-28","2024-03-29","2024-03-30","2024-03-31","2024-04-01","2024-04-02","2024-04-03","2024-04-04","2024-04-05","2024-04-06","2024-04-07","2024-04-08","2024-04-09","2024-04-10","2024-04-11","2024-04-12","2024-04-13","2024-04-14","2024-04-15","2024-04-16","2024-04-17","2024-04-18","2024-04-19","2024-04-20","2024-04-21","2024-04-22","2024-04-23","2024-04-24","2024-04-25","2024-04-26","2024-04-27","2024-04-28","2024-04-29","2024-04-30","2024-05-01","2024-05-02","2024-05-03","2024-05-04","2024-05-05","2024-05-06","2024-05-07","2024-05-08","2024-05-09","2024-05-10","2024-05-11","2024-05-12","2024-05-13","2024-05-14","2024-05-15","2024-05-16","2024-05-17","2024-05-18","2024-05-19","2024-05-20","2024-05-21","2024-05-22","2024-05-23","2024-05-24","2024-05-25","2024-05-26","2024-05-27","2024-05-28","2024-05-29","2024-05-30","2024-05-31","2024-06-01","2024-06-02","2024-06-03","2024-06-04","2024-06-05","2024-06-06","2024-06-07","2024-06-08","2024-06-09","2024-06-10","2024-06-11","2024-06-12","2024-06-13","2024-06-14","2024-06-15","2024-06-16","2024-06-17","2024-06-18","2024-06-19","2024-06-20","2024-06-21","2024-06-22","2024-06-23","2024-06-24","2024-06-25","2024-06-26","2024-06-27","2024-06-28","2024-06-29","2024-06-30","2024-07-01","2024-07-02","2024-07-03","2024-07-04","2024-07-05","2024-07-06","2024-07-07","2024-07-08","2024-07-09","2024-07-10","2024-07-11","2024-07-12","2024-07-13","2024-07-14","2024-07-15","2024-07-16","2024-07-17","2024-07-18","2024-07-19","2024-07-20","2024-07-21","2024-07-22","2024-07-23","2024-07-24","2024-07-25","2024-07-26","2024-07-27","2024-07-28","2024-07-29","2024-07-30","2024-07-31","2024-08-01","2024-08-02","2024-08-03","2024-08-04","2024-08-05","2024-08-06","2024-08-07","2024-08-08","2024-08-09","2024-08-10","2024-08-11","2024-08-12","2024-08-13","2024-08-14","2024-08-15","2024-08-16","2024-08-17","2024-08-18","2024-08-19","2024-08-20","2024-08-21","2024-08-22","2024-08-23","2024-08-24","2024-08-25","2024-08-26","2024-08-27","2024-08-28","2024-08-29","2024-08-30","2024-08-31","2024-09-01","2024-09-02","2024-09-03","2024-09-04","2024-09-05","2024-09-06","2024-09-07","2024-09-08","2024-09-09","2024-09-10","2024-09-11","2024-09-12","2024-09-13","2024-09-14","2024-09-15","2024-09-16","2024-09-17","2024-09-18","2024-09-19","2024-09-20","2024-09-21","2024-09-22","2024-09-23","2024-09-24","2024-09-25","2024-09-26","2024-09-27","2024-09-28","2024-09-29","2024-09-30","2024-10-01","2024-10-02","2024-10-03","2024-10-04","2024-10-05","2024-10-06","2024-10-07","2024-10-08","2024-10-09","2024-10-10","2024-10-11","2024-10-12","2024-10-13","2024-10-14","2024-10-15","2024-10-16","2024-10-17","2024-10-18","2024-10-19","2024-10-20","2024-10-21","2024-10-22","2024-10-23","2024-10-24","2024-10-25","2024-10-26","2024-10-27","2024-10-28","2024-10-29","2024-10-30","2024-10-31","2024-11-01","2024-11-02","2024-11-03","2024-11-04","2024-11-05","2024-11-06","2024-11-07","2024-11-08","2024-11-09","2024-11-10","2024-11-11","2024-11-12","2024-11-13","2024-11-14","2024-11-15","2024-11-16","2024-11-17","2024-11-18","2024-11-19","2024-11-20","2024-11-21","2024-11-22","2024-11-23","2024-11-24","2024-11-25","2024-11-26","2024-11-27","2024-11-28","2024-11-29","2024-11-30","2024-12-01","2024-12-02","2024-12-03","2024-12-04","2024-12-05","2024-12-06","2024-12-07","2024-12-08","2024-12-09","2024-12-10","2024-12-11","2024-12-12","2024-12-13","2024-12-14","2024-12-15","2024-12-16","2024-12-17","2024-12-18","2024-12-19","2024-12-20","2024-12-21","2024-12-22","2024-12-23","2024-12-24","2024-12-25","2024-12-26","2024-12-27","2024-12-28","2024-12-29","2024-12-30","2024-12-31"],"daily":[63.0,71.5,103.8,132.2,180.4,169.9,176.4,195.7,215.7,209.0,247.3,263.9,276.5,222.3,177.4,195.6,252.9,258.1,231.5,194.0,117.1,84.2,91.2,99.1,106.2,140.6,80.7,99.6,75.3,188.3,171.6,131.4,123.9,66.6,64.0,57.0,63.9,96.9,231.9,167.6,103.8,181.0,183.8,148.4,150.6,156.5,134.9,172.3,130.3,106.5,103.1,103.3,81.0,105.4,138.6,210.3,176.2,146.6,171.3,153.5,136.2,142.4,143.0,186.2,183.7,203.1,222.8,145.3,77.2,67.8,100.9,210.5,183.4,102.4,100.6,79.3,129.8,96.4,129.5,156.9,225.4,107.0,61.0,39.3,97.8,148.9,148.1,79.4,63.2,94.0,132.1,101.6,91.8,132.0,74.8,113.6,38.2,40.0,48.5,116.8,48.0,66.3,66.9,48.0,52.5,64.8,41.8,56.9,111.6,92.1,54.8,81.5,108.7,191.4,139.9,132.3,176.1,197.9,152.8,89.5,76.8,73.9,127.7,73.4,116.6,132.8,162.6,161.3,167.3,148.2,142.2,153.6,92.6,76.9,109.9,128.9,167.4,180.6,172.9,143.6,111.2,144.2,178.4,108.5,81.9,181.4,104.9,84.5,91.7,98.6,98.6,52.9,56.6,62.5,78.8,126.2,63.1,59.7,89.8,63.3,57.8,73.2,67.3,105.7,188.9,111.4,94.2,114.4,77.9,131.2,147.8,124.1,139.0,87.0,85.4,106.8,137.2,157.9,148.8,69.9,74.6,92.4,100.0,89.2,105.0,88.5,50.0,82.0,53.9,84.8,168.2,87.0,87.3,149.0,117.1,84.9,84.9,164.5,134.5,155.2,120.6,103.6,130.0,106.6,128.3,160.8,148.9,110.8,121.3,152.5,104.2,99.8,137.7,153.0,165.9,103.1,100.6,68.7,72.4,87.4,58.9,70.5,53.3,68.9,74.6,73.5,95.7,130.1,61.4,95.8,84.4,69.6,77.0,50.0,58.7,61.2,54.5,53.5,49.4,79.9,92.1,129.9,138.4,149.0,69.4,85.6,173.0,189.1,193.5,75.1,115.2,154.7,98.3,82.4,68.2,68.8,112.8,131.0,74.9,97.7,152.9,135.1,129.1,147.6,118.0,122.6,155.6,179.0,143.7,170.0,94.5,64.4,138.9,86.4,95.7,93.4,120.5,162.4,125.7,63.7,83.3,138.8,128.9,106.0,124.5,151.8,80.1,167.9,216.5,124.5,131.0,166.4,143.6,132.7,77.4,114.4,159.5,165.8,123.2,203.1,146.8,103.3,155.2,208.3,216.7,149.4,189.3,190.6,216.3,242.1,256.7,236.8,197.2,215.7,222.8,176.5,149.3,179.8,211.2,199.8,173.8,97.9,103.2,188.6,139.8,131.0,163.0,160.4,87.0,68.5,90.9,195.3,208.2,212.7,125.7,111.9,98.2,141.2,216.7,202.1,96.0,118.9,75.7,67.2,133.3,197.4,264.1,278.4,270.8,138.5,60.9,80.9,112.8,80.8,65.5,72.3,59.0,50.5,102.3,85.5,98.6,161.8,209.3,174.4,91.0,70.8,61.6],"fuels":["wind","solar","hydro","nuclear","biomass","gas","coal","imports","other"],"meta":{"source":"NESO Carbon Intensity API (National Grid ESO)","licence":"Open Government Licence v3.0","url":"https://carbonintensity.org.uk/","retrieved":"28 December 2026"}};</script>
+<script>var D = {"months": ["2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12"], "monthly": [166.4, 133.3, 127.7, 92.7, 124.3, 99.4, 115.0, 83.8, 121.8, 138.2, 171.4, 127.0], "mix": {"wind": [35.44, 36.47, 34.2, 36.94, 20.33, 26.45, 22.59, 33.47, 27.55, 32.42, 27.36, 41.0], "solar": [1.3, 1.9, 3.8, 5.76, 7.75, 9.41, 8.17, 7.47, 4.93, 3.23, 1.32, 0.82], "hydro": [2.38, 2.9, 2.26, 1.97, 1.26, 1.27, 1.33, 1.65, 1.85, 1.44, 1.26, 1.25], "nuclear": [9.73, 11.94, 12.52, 17.33, 18.93, 18.35, 17.92, 19.71, 17.56, 13.91, 13.01, 12.68], "biomass": [6.37, 6.87, 5.7, 7.31, 7.72, 6.91, 8.05, 7.72, 8.83, 8.27, 7.65, 5.95], "gas": [35.07, 26.97, 25.06, 17.62, 27.06, 20.59, 25.45, 17.47, 26.17, 29.24, 37.98, 29.01], "coal": [1.63, 0.95, 1.12, 0.89, 0.46, 0.01, 0.1, 0.2, 0.21, 0.0, 0.0, 0.0], "imports": [8.08, 11.99, 15.33, 12.19, 16.49, 17.01, 16.39, 12.31, 12.91, 11.49, 11.43, 9.3], "other": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "heat": [[140.0, 110.5, 113.7, 85.1, 117.6, 92.9, 97.6, 80.9, 96.3, 102.0, 139.8, 102.9], [136.9, 107.7, 110.5, 83.6, 115.4, 90.8, 96.8, 78.7, 95.0, 100.2, 134.9, 100.9], [137.0, 107.4, 108.8, 82.6, 116.6, 91.3, 97.9, 79.5, 94.9, 100.0, 131.6, 100.3], [137.3, 106.7, 108.8, 84.8, 118.9, 93.7, 99.5, 80.3, 99.5, 102.3, 129.9, 100.4], [142.7, 110.5, 113.4, 94.8, 127.5, 100.9, 110.9, 85.0, 116.9, 118.2, 135.1, 104.5], [156.2, 125.4, 128.5, 105.5, 137.5, 107.7, 124.1, 90.9, 134.0, 141.9, 153.9, 118.0], [176.7, 147.7, 140.6, 103.1, 137.5, 106.6, 123.7, 88.3, 139.8, 155.0, 176.4, 134.7], [184.0, 153.5, 138.0, 95.9, 131.5, 99.5, 116.2, 82.0, 135.0, 157.2, 182.9, 140.1], [183.9, 149.2, 132.2, 89.1, 122.5, 91.8, 108.4, 73.9, 127.2, 150.7, 185.3, 141.1], [179.7, 142.7, 126.1, 83.5, 113.2, 84.8, 102.2, 66.3, 119.6, 141.1, 183.8, 139.9], [174.5, 135.4, 120.4, 79.5, 106.3, 80.1, 96.7, 60.4, 114.7, 133.5, 181.8, 137.3], [171.2, 129.6, 115.9, 76.0, 101.3, 75.3, 91.7, 57.4, 111.0, 131.8, 180.7, 135.4], [170.7, 129.2, 115.6, 74.8, 98.4, 71.2, 90.0, 56.4, 109.4, 133.4, 181.8, 135.3], [172.8, 131.4, 116.2, 76.5, 99.6, 72.2, 90.5, 58.0, 111.2, 140.7, 185.9, 137.4], [178.0, 137.4, 122.4, 83.7, 106.6, 80.4, 99.7, 62.8, 121.7, 155.6, 192.8, 142.0], [184.0, 146.9, 135.1, 96.4, 121.8, 95.2, 118.1, 79.2, 138.9, 171.6, 198.7, 147.1], [188.9, 156.1, 148.2, 106.7, 136.0, 110.1, 134.5, 98.3, 151.4, 181.6, 201.6, 150.0], [188.4, 160.2, 159.0, 115.3, 146.0, 121.1, 144.7, 111.5, 159.1, 182.9, 201.0, 147.7], [188.3, 159.0, 160.8, 119.7, 152.7, 130.0, 153.4, 119.5, 157.8, 175.4, 198.3, 143.0], [184.5, 154.6, 155.4, 115.9, 155.9, 134.4, 159.2, 121.7, 148.7, 161.6, 193.4, 136.3], [173.7, 143.9, 143.5, 107.0, 150.9, 134.6, 158.5, 115.3, 132.6, 142.5, 185.2, 127.5], [160.5, 128.4, 128.1, 93.4, 133.1, 120.1, 134.8, 99.2, 111.8, 124.3, 169.4, 118.3], [146.3, 115.4, 114.6, 86.1, 118.8, 100.6, 108.7, 85.1, 99.5, 109.4, 150.6, 106.5], [138.4, 110.5, 108.9, 85.1, 116.3, 95.3, 101.3, 80.5, 97.2, 104.4, 138.9, 101.0]], "peak": [188.9, 160.2, 160.8, 119.7, 155.9, 134.6, 159.2, 121.7, 159.1, 182.9, 201.6, 150.0], "days": ["2023-12-31", "2024-01-01", "2024-01-02", "2024-01-03", "2024-01-04", "2024-01-05", "2024-01-06", "2024-01-07", "2024-01-08", "2024-01-09", "2024-01-10", "2024-01-11", "2024-01-12", "2024-01-13", "2024-01-14", "2024-01-15", "2024-01-16", "2024-01-17", "2024-01-18", "2024-01-19", "2024-01-20", "2024-01-21", "2024-01-22", "2024-01-23", "2024-01-24", "2024-01-25", "2024-01-26", "2024-01-27", "2024-01-28", "2024-01-29", "2024-01-30", "2024-01-31", "2024-02-01", "2024-02-02", "2024-02-03", "2024-02-04", "2024-02-05", "2024-02-06", "2024-02-07", "2024-02-08", "2024-02-09", "2024-02-10", "2024-02-11", "2024-02-12", "2024-02-13", "2024-02-14", "2024-02-15", "2024-02-16", "2024-02-17", "2024-02-18", "2024-02-19", "2024-02-20", "2024-02-21", "2024-02-22", "2024-02-23", "2024-02-24", "2024-02-25", "2024-02-26", "2024-02-27", "2024-02-28", "2024-02-29", "2024-03-01", "2024-03-02", "2024-03-03", "2024-03-04", "2024-03-05", "2024-03-06", "2024-03-07", "2024-03-08", "2024-03-09", "2024-03-10", "2024-03-11", "2024-03-12", "2024-03-13", "2024-03-14", "2024-03-15", "2024-03-16", "2024-03-17", "2024-03-18", "2024-03-19", "2024-03-20", "2024-03-21", "2024-03-22", "2024-03-23", "2024-03-24", "2024-03-25", "2024-03-26", "2024-03-27", "2024-03-28", "2024-03-29", "2024-03-30", "2024-03-31", "2024-04-01", "2024-04-02", "2024-04-03", "2024-04-04", "2024-04-05", "2024-04-06", "2024-04-07", "2024-04-08", "2024-04-09", "2024-04-10", "2024-04-11", "2024-04-12", "2024-04-13", "2024-04-14", "2024-04-15", "2024-04-16", "2024-04-17", "2024-04-18", "2024-04-19", "2024-04-20", "2024-04-21", "2024-04-22", "2024-04-23", "2024-04-24", "2024-04-25", "2024-04-26", "2024-04-27", "2024-04-28", "2024-04-29", "2024-04-30", "2024-05-01", "2024-05-02", "2024-05-03", "2024-05-04", "2024-05-05", "2024-05-06", "2024-05-07", "2024-05-08", "2024-05-09", "2024-05-10", "2024-05-11", "2024-05-12", "2024-05-13", "2024-05-14", "2024-05-15", "2024-05-16", "2024-05-17", "2024-05-18", "2024-05-19", "2024-05-20", "2024-05-21", "2024-05-22", "2024-05-23", "2024-05-24", "2024-05-25", "2024-05-26", "2024-05-27", "2024-05-28", "2024-05-29", "2024-05-30", "2024-05-31", "2024-06-01", "2024-06-02", "2024-06-03", "2024-06-04", "2024-06-05", "2024-06-06", "2024-06-07", "2024-06-08", "2024-06-09", "2024-06-10", "2024-06-11", "2024-06-12", "2024-06-13", "2024-06-14", "2024-06-15", "2024-06-16", "2024-06-17", "2024-06-18", "2024-06-19", "2024-06-20", "2024-06-21", "2024-06-22", "2024-06-23", "2024-06-24", "2024-06-25", "2024-06-26", "2024-06-27", "2024-06-28", "2024-06-29", "2024-06-30", "2024-07-01", "2024-07-02", "2024-07-03", "2024-07-04", "2024-07-05", "2024-07-06", "2024-07-07", "2024-07-08", "2024-07-09", "2024-07-10", "2024-07-11", "2024-07-12", "2024-07-13", "2024-07-14", "2024-07-15", "2024-07-16", "2024-07-17", "2024-07-18", "2024-07-19", "2024-07-20", "2024-07-21", "2024-07-22", "2024-07-23", "2024-07-24", "2024-07-25", "2024-07-26", "2024-07-27", "2024-07-28", "2024-07-29", "2024-07-30", "2024-07-31", "2024-08-01", "2024-08-02", "2024-08-03", "2024-08-04", "2024-08-05", "2024-08-06", "2024-08-07", "2024-08-08", "2024-08-09", "2024-08-10", "2024-08-11", "2024-08-12", "2024-08-13", "2024-08-14", "2024-08-15", "2024-08-16", "2024-08-17", "2024-08-18", "2024-08-19", "2024-08-20", "2024-08-21", "2024-08-22", "2024-08-23", "2024-08-24", "2024-08-25", "2024-08-26", "2024-08-27", "2024-08-28", "2024-08-29", "2024-08-30", "2024-08-31", "2024-09-01", "2024-09-02", "2024-09-03", "2024-09-04", "2024-09-05", "2024-09-06", "2024-09-07", "2024-09-08", "2024-09-09", "2024-09-10", "2024-09-11", "2024-09-12", "2024-09-13", "2024-09-14", "2024-09-15", "2024-09-16", "2024-09-17", "2024-09-18", "2024-09-19", "2024-09-20", "2024-09-21", "2024-09-22", "2024-09-23", "2024-09-24", "2024-09-25", "2024-09-26", "2024-09-27", "2024-09-28", "2024-09-29", "2024-09-30", "2024-10-01", "2024-10-02", "2024-10-03", "2024-10-04", "2024-10-05", "2024-10-06", "2024-10-07", "2024-10-08", "2024-10-09", "2024-10-10", "2024-10-11", "2024-10-12", "2024-10-13", "2024-10-14", "2024-10-15", "2024-10-16", "2024-10-17", "2024-10-18", "2024-10-19", "2024-10-20", "2024-10-21", "2024-10-22", "2024-10-23", "2024-10-24", "2024-10-25", "2024-10-26", "2024-10-27", "2024-10-28", "2024-10-29", "2024-10-30", "2024-10-31", "2024-11-01", "2024-11-02", "2024-11-03", "2024-11-04", "2024-11-05", "2024-11-06", "2024-11-07", "2024-11-08", "2024-11-09", "2024-11-10", "2024-11-11", "2024-11-12", "2024-11-13", "2024-11-14", "2024-11-15", "2024-11-16", "2024-11-17", "2024-11-18", "2024-11-19", "2024-11-20", "2024-11-21", "2024-11-22", "2024-11-23", "2024-11-24", "2024-11-25", "2024-11-26", "2024-11-27", "2024-11-28", "2024-11-29", "2024-11-30", "2024-12-01", "2024-12-02", "2024-12-03", "2024-12-04", "2024-12-05", "2024-12-06", "2024-12-07", "2024-12-08", "2024-12-09", "2024-12-10", "2024-12-11", "2024-12-12", "2024-12-13", "2024-12-14", "2024-12-15", "2024-12-16", "2024-12-17", "2024-12-18", "2024-12-19", "2024-12-20", "2024-12-21", "2024-12-22", "2024-12-23", "2024-12-24", "2024-12-25", "2024-12-26", "2024-12-27", "2024-12-28", "2024-12-29", "2024-12-30", "2024-12-31"], "daily": [63.0, 71.5, 103.8, 132.2, 180.4, 169.9, 176.4, 195.7, 215.7, 209.0, 247.3, 263.9, 276.5, 222.3, 177.4, 195.6, 252.9, 258.1, 231.5, 194.0, 117.1, 84.2, 91.2, 99.1, 106.2, 140.6, 80.7, 99.6, 75.3, 188.3, 171.6, 131.4, 123.9, 66.6, 64.0, 57.0, 63.9, 96.9, 231.9, 167.6, 103.8, 181.0, 183.8, 148.4, 150.6, 156.5, 134.9, 172.3, 130.3, 106.5, 103.1, 103.3, 81.0, 105.4, 138.6, 210.3, 176.2, 146.6, 171.3, 153.5, 136.2, 142.4, 143.0, 186.2, 183.7, 203.1, 222.8, 145.3, 77.2, 67.8, 100.9, 210.5, 183.4, 102.4, 100.6, 79.3, 129.8, 96.4, 129.5, 156.9, 225.4, 107.0, 61.0, 39.3, 97.8, 148.9, 148.1, 79.4, 63.2, 94.0, 132.1, 101.6, 91.8, 132.0, 74.8, 113.6, 38.2, 40.0, 48.5, 116.8, 48.0, 66.3, 66.9, 48.0, 52.5, 64.8, 41.8, 56.9, 111.6, 92.1, 54.8, 81.5, 108.7, 191.4, 139.9, 132.3, 176.1, 197.9, 152.8, 89.5, 76.8, 73.9, 127.7, 73.4, 116.6, 132.8, 162.6, 161.3, 167.3, 148.2, 142.2, 153.6, 92.6, 76.9, 109.9, 128.9, 167.4, 180.6, 172.9, 143.6, 111.2, 144.2, 178.4, 108.5, 81.9, 181.4, 104.9, 84.5, 91.7, 98.6, 98.6, 52.9, 56.6, 62.5, 78.8, 126.2, 63.1, 59.7, 89.8, 63.3, 57.8, 73.2, 67.3, 105.7, 188.9, 111.4, 94.2, 114.4, 77.9, 131.2, 147.8, 124.1, 139.0, 87.0, 85.4, 106.8, 137.2, 157.9, 148.8, 69.9, 74.6, 92.4, 100.0, 89.2, 105.0, 88.5, 50.0, 82.0, 53.9, 84.8, 168.2, 87.0, 87.3, 149.0, 117.1, 84.9, 84.9, 164.5, 134.5, 155.2, 120.6, 103.6, 130.0, 106.6, 128.3, 160.8, 148.9, 110.8, 121.3, 152.5, 104.2, 99.8, 137.7, 153.0, 165.9, 103.1, 100.6, 68.7, 72.4, 87.4, 58.9, 70.5, 53.3, 68.9, 74.6, 73.5, 95.7, 130.1, 61.4, 95.8, 84.4, 69.6, 77.0, 50.0, 58.7, 61.2, 54.5, 53.5, 49.4, 79.9, 92.1, 129.9, 138.4, 149.0, 69.4, 85.6, 173.0, 189.1, 193.5, 75.1, 115.2, 154.7, 98.3, 82.4, 68.2, 68.8, 112.8, 131.0, 74.9, 97.7, 152.9, 135.1, 129.1, 147.6, 118.0, 122.6, 155.6, 179.0, 143.7, 170.0, 94.5, 64.4, 138.9, 86.4, 95.7, 93.4, 120.5, 162.4, 125.7, 63.7, 83.3, 138.8, 128.9, 106.0, 124.5, 151.8, 80.1, 167.9, 216.5, 124.5, 131.0, 166.4, 143.6, 132.7, 77.4, 114.4, 159.5, 165.8, 123.2, 203.1, 146.8, 103.3, 155.2, 208.3, 216.7, 149.4, 189.3, 190.6, 216.3, 242.1, 256.7, 236.8, 197.2, 215.7, 222.8, 176.5, 149.3, 179.8, 211.2, 199.8, 173.8, 97.9, 103.2, 188.6, 139.8, 131.0, 163.0, 160.4, 87.0, 68.5, 90.9, 195.3, 208.2, 212.7, 125.7, 111.9, 98.2, 141.2, 216.7, 202.1, 96.0, 118.9, 75.7, 67.2, 133.3, 197.4, 264.1, 278.4, 270.8, 138.5, 60.9, 80.9, 112.8, 80.8, 65.5, 72.3, 59.0, 50.5, 102.3, 85.5, 98.6, 161.8, 209.3, 174.4, 91.0, 70.8, 61.6], "fuels": ["wind", "solar", "hydro", "nuclear", "biomass", "gas", "coal", "imports", "other"], "meta": {"source": "NESO Carbon Intensity API (National Grid ESO)", "licence": "Open Government Licence v3.0", "url": "https://carbonintensity.org.uk/", "retrieved": "28 December 2026"}};</script>
 <script>
-var D=window.__DATA__;
-var FUELCOL={wind:'#16BFA0',solar:'#F2A93B',hydro:'#4C8DE0',nuclear:'#7B7BE8',biomass:'#9BD98C',
- gas:'#B9BEC9',coal:'#6C7382',imports:'#C3C3F4',other:'#DCE1EC'};
-var LOW=['wind','solar','hydro','nuclear','biomass'];
-var st={m0:0,m1:11};
-(function(){var q=new URLSearchParams(location.search);
- if(q.get('m0')) st.m0=parseInt(q.get('m0'),10); if(q.get('m1')) st.m1=parseInt(q.get('m1'),10);
- st.m0=Math.max(0,Math.min(11,st.m0)); st.m1=Math.max(st.m0,Math.min(11,st.m1));})();
-function $(id){return document.getElementById(id);}
-function idx(){ var a=[]; for(var i=st.m0;i<=st.m1;i++) a.push(i); return a; }
-function mean(a){ return a.length? a.reduce(function(x,y){return x+y;},0)/a.length : 0; }
-function groupedBars(el,cfg){
-  K.mount(el,function(w,h){
-    var m={l:30,r:8,t:10,b:18}, iw=w-m.l-m.r, ih=h-m.t-m.b;
-    var all=[]; cfg.series.forEach(function(s){ s.values.forEach(function(v){ all.push(v); }); });
-    var sc=K.nice(0,Math.max.apply(null,all),4), out='';
-    sc.ticks.forEach(function(t){ var y=m.t+ih-t/sc.hi*ih;
-      out+='<line class="grid" x1="'+m.l+'" x2="'+(m.l+iw)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>'+
-           '<text x="'+(m.l-5)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end">'+Math.round(t)+'</text>'; });
-    var slot=iw/cfg.cats.length, bw=Math.min(16, slot*0.32);
-    cfg.cats.forEach(function(c,i){
-      cfg.series.forEach(function(s,j){
-        var v=s.values[i]||0, bh=v/sc.hi*ih;
-        var x=m.l+i*slot+slot/2-bw+(j?bw+2:-bw-2);
-        out+='<rect x="'+x.toFixed(1)+'" y="'+(m.t+ih-bh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,bh).toFixed(1)+'" rx="1.5" fill="'+s.color+'"><title>'+c+' · '+s.name+' · '+(cfg.yFmt||function(v){return v;})(v)+'</title></rect>';
-      });
-      out+='<text x="'+(m.l+i*slot+slot/2).toFixed(1)+'" y="'+(m.t+ih+12).toFixed(1)+'" text-anchor="middle" class="lab">'+c+'</text>';
-    });
-    return '<svg viewBox="0 0 '+w+' '+h+'">'+out+'</svg>';
-  });
+var FUELS = ['wind','solar','hydro','nuclear','biomass','gas','coal','imports','other'];
+var LABEL = {wind:'Wind',solar:'Solar',hydro:'Hydro',nuclear:'Nuclear',biomass:'Biomass',gas:'Gas',coal:'Coal',imports:'Imports',other:'Other'};
+var COL = {wind:'#2F7D5C',solar:'#D99A2B',hydro:'#3F7FA6',nuclear:'#6F6FB0',biomass:'#7FA86A',gas:'#9AA3A8',coal:'#5F6B66',imports:'#B9A48F',other:'#D7DBD4'};
+var LOWC = ['wind','solar','hydro','nuclear','biomass'];
+var st = {m0:0, m1:11};
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var fmt = function(n,d){ return n==null?'–':n.toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); };
+
+function mount(el,draw){
+  var run=function(){var w=el.clientWidth,h=el.clientHeight;if(w>0&&h>0)el.innerHTML=draw(w,h);};
+  run();
+  if(window.ResizeObserver) new ResizeObserver(run).observe(el);
+  else window.addEventListener('resize',run);
+  return run;
 }
+function nice(lo,hi,n){
+  var span=hi-lo||1, step=Math.pow(10,Math.floor(Math.log10(span/n)));
+  var err=span/n/step, mult=err>=7.5?10:err>=3.5?5:err>=1.5?2:1;
+  step*=mult; var mn=Math.floor(lo/step)*step, mx=Math.ceil(hi/step)*step, ticks=[];
+  for(var v=mn;v<=mx+1e-9;v+=step) ticks.push(+v.toFixed(6));
+  return {lo:mn,hi:mx,ticks:ticks};
+}
+
+(function(){
+  ['m0','m1'].forEach(function(id){
+    var s=document.getElementById(id);
+    MON.forEach(function(m,i){ var o=document.createElement('option'); o.value=i; o.textContent=m+' 2024'; s.appendChild(o); });
+  });
+  document.getElementById('m0').value='0';
+  document.getElementById('m1').value='11';
+  document.getElementById('m0').addEventListener('change', function(){
+    st.m0=+this.value; if(st.m1<st.m0){ st.m1=st.m0; document.getElementById('m1').value=String(st.m0); } render();
+  });
+  document.getElementById('m1').addEventListener('change', function(){
+    st.m1=+this.value; if(st.m1<st.m0){ st.m0=st.m1; document.getElementById('m0').value=String(st.m1); } render();
+  });
+})();
+
+function monthsInRange(){ var a=[]; for(var i=st.m0;i<=st.m1;i++) a.push(i); return a; }
+function avg(a){ return a.reduce(function(x,y){return x+y;},0)/a.length; }
+
+var cBars = mount(document.getElementById('cBars'), function(w,h){
+  var ms = monthsInRange();
+  var vals = ms.map(function(i){ return D.monthly[i]; });
+  var m={l:38,r:10,t:10,b:22}, iw=Math.max(10,w-m.l-m.r), ih=Math.max(10,h-m.t-m.b);
+  var sc=nice(0, Math.max.apply(null, D.monthly), 4), slot=iw/ms.length, bw=Math.min(34,slot*0.62), out='';
+  sc.ticks.forEach(function(t){ var y=m.t+ih-t/sc.hi*ih;
+    out += '<line x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+y+'" y2="'+y+'" class="grid"/>' +
+           '<text x="'+(m.l-6)+'" y="'+(y+3)+'" text-anchor="end">'+t+'</text>'; });
+  ms.forEach(function(i,k){
+    var v=D.monthly[i], bh=v/sc.hi*ih, x=m.l+k*slot+(slot-bw)/2;
+    var col = v<=100 ? '#2F7D5C' : (v<=140 ? '#6FB08F' : '#B4553A');
+    out += '<rect x="'+x+'" y="'+(m.t+ih-bh)+'" width="'+bw+'" height="'+Math.max(1,bh)+'" rx="2" fill="'+col+'"><title>'+MON[i]+': '+fmt(v,1)+' gCO2/kWh</title></rect>';
+    out += '<text x="'+(x+bw/2)+'" y="'+(m.t+ih+14)+'" text-anchor="middle" class="lab">'+MON[i]+'</text>';
+  });
+  out += '<line x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+(m.t+ih)+'" y2="'+(m.t+ih)+'" class="axis"/>';
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="100%" role="img" aria-label="Carbon intensity by month">'+out+'</svg>';
+});
+
+var cDonut = mount(document.getElementById('cDonut'), function(w,h){
+  var ms = monthsInRange();
+  var shares = FUELS.map(function(f){ return {f:f, v: avg(ms.map(function(i){ return D.mix[f][i]; }))}; });
+  var total = shares.reduce(function(a,b){ return a+b.v; },0);
+  var cx=w/2, cy=h/2+4, R=Math.min(w,h)/2-18, r=R*0.58, a0=-Math.PI/2, out='';
+  shares.forEach(function(s){
+    var a1=a0 + s.v/total*Math.PI*2;
+    var large = (a1-a0)>Math.PI ? 1 : 0;
+    var x0=cx+R*Math.cos(a0), y0=cy+R*Math.sin(a0), x1=cx+R*Math.cos(a1), y1=cy+R*Math.sin(a1);
+    var x2=cx+r*Math.cos(a1), y2=cy+r*Math.sin(a1), x3=cx+r*Math.cos(a0), y3=cy+r*Math.sin(a0);
+    out += '<path d="M'+x0.toFixed(1)+' '+y0.toFixed(1)+'A'+R+' '+R+' 0 '+large+' 1 '+x1.toFixed(1)+' '+y1.toFixed(1)+
+           'L'+x2.toFixed(1)+' '+y2.toFixed(1)+'A'+r+' '+r+' 0 '+large+' 0 '+x3.toFixed(1)+' '+y3.toFixed(1)+'Z" fill="'+COL[s.f]+'"><title>'+LABEL[s.f]+': '+fmt(s.v,1)+'%</title></path>';
+    a0=a1;
+  });
+  var low = shares.filter(function(s){ return LOWC.indexOf(s.f)>=0; }).reduce(function(a,b){ return a+b.v; },0);
+  out += '<text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" style="font-size:20px;font-weight:600;fill:#1B211F">'+fmt(low/total*100,0)+'%</text>';
+  out += '<text x="'+cx+'" y="'+(cy+14)+'" text-anchor="middle" class="lab">low carbon</text>';
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="100%" role="img" aria-label="Generation mix for the selected months">'+out+'</svg>';
+});
+
+var cDaily = mount(document.getElementById('cDaily'), function(w,h){
+  var days = D.days, vals = D.daily;
+  var m={l:40,r:12,t:10,b:20}, iw=Math.max(10,w-m.l-m.r), ih=Math.max(10,h-m.t-m.b);
+  var sc=nice(0, Math.max.apply(null, vals), 4), out='';
+  sc.ticks.forEach(function(t){ var y=m.t+ih-t/sc.hi*ih;
+    out += '<line x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+y+'" y2="'+y+'" class="grid"/>' +
+           '<text x="'+(m.l-6)+'" y="'+(y+3)+'" text-anchor="end">'+t+'</text>'; });
+  var d = vals.map(function(v,i){ return (i?'L':'M') + (m.l+i/(vals.length-1)*iw).toFixed(1) + ' ' + (m.t+ih-v/sc.hi*ih).toFixed(1); }).join(' ');
+  out += '<path d="'+d+'" fill="none" stroke="#2F7D5C" stroke-width="1.6" stroke-linejoin="round"/>';
+  ['01','04','07','10'].forEach(function(mm){
+    var i = days.findIndex(function(x){ return x.slice(5,7)===mm; });
+    if(i>=0) out += '<text x="'+(m.l+i/(vals.length-1)*iw)+'" y="'+(m.t+ih+14)+'" text-anchor="middle" class="lab">'+MON[+mm-1]+'</text>';
+  });
+  out += '<line x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+(m.t+ih)+'" y2="'+(m.t+ih)+'" class="axis"/>';
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="100%" role="img" aria-label="Daily mean carbon intensity across the year">'+out+'</svg>';
+});
+
 function render(){
-  var ix=idx(), labs=ix.map(function(i){ return D.months[i].slice(5)+'/'+D.months[i].slice(2,4); });
-  var inten=ix.map(function(i){ return D.monthly[i]; });
-  var pk=ix.map(function(i){ return D.peak[i]; });
-  var mixAvg={}; D.fuels.forEach(function(f){ mixAvg[f]=mean(ix.map(function(i){ return D.mix[f][i]; })); });
-  var lowShare=LOW.reduce(function(a,f){ return a+mixAvg[f]; },0);
-  var cleanIx=ix[0]; ix.forEach(function(i){ if(D.monthly[i]<D.monthly[cleanIx]) cleanIx=i; });
-  $('k1').innerHTML=mean(inten).toFixed(0)+'<small>g/kWh</small>';
-  $('k2').innerHTML=lowShare.toFixed(1)+'<small>%</small>';
-  $('k3').textContent=D.months[cleanIx];
-  $('k4').innerHTML=Math.max.apply(null,pk).toFixed(0)+'<small>g/kWh</small>';
-  $('r0').textContent=D.months[st.m0];
-  $('r1').textContent=D.months[st.m1];
-  $('fill').style.width=((st.m1+1)/12*100)+'%';
+  var ms = monthsInRange();
+  document.getElementById('ctx').textContent = (ms.length===1 ? MON[ms[0]]+' 2024' : MON[st.m0]+' to '+MON[st.m1]+' 2024') + ' · ' + ms.length + (ms.length===1?' month':' months');
+  var vals = ms.map(function(i){ return D.monthly[i]; });
+  var mean = avg(vals), allMean = avg(D.monthly);
+  var lowShare = avg(ms.map(function(i){ return LOWC.reduce(function(a,f){ return a + D.mix[f][i]; },0); }));
+  var cleanI = ms.slice().sort(function(a,b){ return D.monthly[a]-D.monthly[b]; })[0];
+  var dirtyI = ms.slice().sort(function(a,b){ return D.monthly[b]-D.monthly[a]; })[0];
+  document.getElementById('kAvg').innerHTML = fmt(mean,1) + '<small>gCO2/kWh</small>';
+  var d = (mean-allMean)/allMean*100;
+  document.getElementById('fAvg').innerHTML = '<span class="chip '+(Math.abs(d)<0.5?'flat':(d>0?'dn':'up'))+'">'+(Math.abs(d)<0.5?'→ flat':(d>0?'▲':'▼')+' '+Math.abs(d).toFixed(0)+'%')+'</span>against the year mean';
+  document.getElementById('kLow').innerHTML = fmt(lowShare,1) + '<small>%</small>';
+  document.getElementById('fLow').innerHTML = 'wind, solar, hydro, nuclear, biomass';
+  document.getElementById('kClean').innerHTML = MON[cleanI] + '<small>' + fmt(D.monthly[cleanI],1) + '</small>';
+  document.getElementById('fClean').textContent = 'gCO2 per kWh, lowest in the selection';
+  document.getElementById('kDirty').innerHTML = MON[dirtyI] + '<small>' + fmt(D.monthly[dirtyI],1) + '</small>';
+  document.getElementById('fDirty').textContent = 'gCO2 per kWh, highest in the selection';
 
-  var order=D.fuels.slice().sort(function(a,b){ return mixAvg[b]-mixAvg[a]; });
-  var t6=order.slice(0,6).map(function(f){ return {label:f, value:mixAvg[f], color:FUELCOL[f]}; });
-  K.bars($('cTop'), {rows:t6, valueFmt:function(v){ return v.toFixed(1)+'%'; }, barMax:16, labelW:56, labelMax:9, rx:3,
-    margin:{l:58,r:38,t:6,b:6}, inside:false});
+  document.getElementById('mixSub').textContent = 'share of demand, ' + (ms.length===1?'one month':ms.length+' months') + ' averaged';
+  document.getElementById('donutLegend').innerHTML = FUELS.map(function(f){
+    return '<span><i style="background:'+COL[f]+'"></i>'+LABEL[f]+'</span>';
+  }).join('');
+  document.getElementById('barsNote').textContent = 'Green below 100 g, sand between 100 and 140, clay above 140. The year runs from a windy January to a calm December, so the shape is the weather, not a trend.';
 
-  var dparts=order.filter(function(f){ return mixAvg[f]>0.3; }).map(function(f){ return {name:f, value:mixAvg[f], color:FUELCOL[f]}; });
-  K.donut($('cDonut'), {rows:dparts, fmt:function(v){ return v.toFixed(1)+'%'; }, inner:0.62});
-  $('donutVal').textContent=lowShare.toFixed(0)+'%';
-  $('lgDonut').innerHTML=dparts.slice(0,5).map(function(p){ return '<span><i style="background:'+p.color+'"></i>'+p.name+'</span>'; }).join('');
+  var fuelRows = FUELS.map(function(f){
+    var arr = ms.map(function(i){ return D.mix[f][i]; });
+    return {f:f, a:avg(arr), lo:Math.min.apply(null,arr), hi:Math.max.apply(null,arr)};
+  }).sort(function(a,b){ return b.a-a.a; });
+  document.getElementById('fuelRows').innerHTML = fuelRows.map(function(r){
+    var cls = LOWC.indexOf(r.f)>=0 ? 'low carbon' : (r.f==='gas'||r.f==='imports' ? 'flexible' : 'fossil');
+    return '<tr><td><span class="sw" style="background:'+COL[r.f]+'"></span>'+LABEL[r.f]+'</td><td>'+fmt(r.a,1)+'%</td><td>'+fmt(r.lo,1)+'%</td><td>'+fmt(r.hi,1)+'%</td><td>'+cls+'</td></tr>';
+  }).join('');
 
-  var ser=order.filter(function(f){ return mixAvg[f]>0.3; }).map(function(f){
-    return {name:f, color:FUELCOL[f], values: ix.map(function(i){ return D.mix[f][i]; })}; });
-  $('lgArea').innerHTML=ser.map(function(s){ return '<span><i style="background:'+s.color+'"></i>'+s.name+'</span>'; }).join('');
-  K.stackedArea($('cArea'), {x:labs, series:ser, yFmt:function(v){ return Math.round(v)+'%'; }, xEvery:1, opacity:0.95});
+  var mi = D.daily.indexOf(Math.max.apply(null, D.daily)), ni = D.daily.indexOf(Math.min.apply(null, D.daily));
+  document.getElementById('dailyNote').textContent = 'The year range is fixed at all 367 daily means, independent of the month selection above. Highest day ' + D.days[mi] + ' at ' + fmt(D.daily[mi],1) + ' g, lowest ' + D.days[ni] + ' at ' + fmt(D.daily[ni],1) + ' g.';
 
-  var wIdx=[0,1,11], sIdx=[5,6,7];
-  var wIdx2=wIdx.filter(function(i){ return i>=st.m0&&i<=st.m1; }), sIdx2=sIdx.filter(function(i){ return i>=st.m0&&i<=st.m1; });
-  var gfuels=order.slice(0,5);
-  var gseries=[
-    {name:'winter', color:'#7B7BE8', values:gfuels.map(function(f){ return wIdx2.length?mean(wIdx2.map(function(i){ return D.mix[f][i]; })):0; })},
-    {name:'summer', color:'#16BFA0', values:gfuels.map(function(f){ return sIdx2.length?mean(sIdx2.map(function(i){ return D.mix[f][i]; })):0; })}];
-  groupedBars($('cGroup'), {cats:gfuels, series:gseries, yFmt:function(v){ return Math.round(v)+'%'; }});
-
-  K.line($('cLine'), {x:labs, zero:false, dots:false, endLabel:false, xEvery:Math.max(1,Math.ceil(ix.length/6)),
-    yFmt:function(v){ return Math.round(v); },
-    series:[{name:'avg', color:'#7B7BE8', values:inten},{name:'peak', color:'#16BFA0', values:pk}]});
+  cBars(); cDonut(); cDaily();
 }
 render();
-window.addEventListener('load', function(){ document.body.setAttribute('data-metrics', JSON.stringify({sw:document.documentElement.scrollWidth, sh:document.documentElement.scrollHeight, iw:window.innerWidth, ih:window.innerHeight})); });
-</script></body></html>
+
+(function navActive(){
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  var secs=links.map(function(a){ return document.getElementById(a.dataset.sec); });
+  function setActive(){
+    var y=window.scrollY+150, cur=secs[0];
+    secs.forEach(function(s){ if(s && s.getBoundingClientRect().top+window.scrollY<=y) cur=s; });
+    var atBottom = window.innerHeight+window.scrollY >= document.body.scrollHeight-4;
+    if(atBottom) cur = secs[secs.length-1];
+    links.forEach(function(a){ a.classList.toggle('on', a.dataset.sec===(cur&&cur.id)); });
+  }
+  window.addEventListener('scroll',setActive,{passive:true});
+  window.addEventListener('resize',setActive);
+  setActive();
+})();
+
+</script>
+</body>
+</html>
